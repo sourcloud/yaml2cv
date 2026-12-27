@@ -60,15 +60,17 @@ editor offers keys and values while you type (Ctrl+Space opens the list).
 
 ## Quickstart
 
-The development environment is provided by a Nix flake (flakes must be
-enabled):
+Run the released image with Podman or Docker; nothing else needs to be
+installed:
 
 ```sh
-direnv allow     # or: nix develop
-just             # list tasks
-just check       # format check, type-check, tests
-just run         # start the server on http://localhost:8000
+podman run --rm -p 8000:8000 ghcr.io/sourcloud/yaml2cv:1
+# or
+docker run --rm -p 8000:8000 ghcr.io/sourcloud/yaml2cv:1
 ```
+
+If port 8000 is taken, publish another one, e.g. `-p 8080:8000`, and use it
+in the URLs below. Stop the server with Ctrl+C.
 
 Open http://localhost:8000 for the editor: edit the YAML on the left, see
 validation results and a live preview on the right, and download the PDF.
@@ -94,23 +96,41 @@ in the editor's visual mode, next to the photo shape, crops and shrinks the
 picked image in the browser and re-encodes it as JPEG, which removes EXIF data such as the GPS
 location (ADR 0028).
 
-Render a CV:
+Render a saved CV without the editor:
 
 ```sh
-curl --data-binary @priv/examples/example.yaml \
+curl --data-binary @cv.yaml \
      -H 'content-type: application/yaml' \
      http://localhost:8000/api/v1/render -o cv.pdf
 ```
 
-## Container
+### Running from source
+
+The development environment is provided by a Nix flake (flakes must be
+enabled):
 
 ```sh
-podman build -t yaml2cv .        # or: just image
+direnv allow     # or: nix develop
+just             # list tasks
+just check       # format check, type-check, tests
+just run         # start the server on http://localhost:8000
+```
+
+## Container
+
+Released images are published to `ghcr.io/sourcloud/yaml2cv` for
+`linux/amd64` and `linux/arm64`. The tag `1` follows every compatible
+release; there is no `latest` tag (ADR 0033).
+
+To build the image from a checkout instead:
+
+```sh
+podman build -t yaml2cv .        # or: docker build -f Containerfile -t yaml2cv .
 podman run --rm -p 8000:8000 yaml2cv
 ```
 
-Released images are published to `ghcr.io/sourcloud/yaml2cv` for
-`linux/amd64` and `linux/arm64`.
+`just image` builds it as `yaml2cv:dev` with the commit and build date
+included.
 
 ### Verifying an image
 
