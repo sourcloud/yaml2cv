@@ -149,6 +149,10 @@ fn compile(
     config.fonts_directory,
     "--input",
     "generator=" <> config.generator,
+    // Without it, Typst dates the PDF with SOURCE_DATE_EPOCH if that is set,
+    // as it is in Nix shells.
+    "--creation-timestamp",
+    int.to_string(unix_time()),
     "cv.typ",
     ..output_arguments
   ]
@@ -175,3 +179,7 @@ fn file_error(error: simplifile.FileError) -> RenderError {
 
 @external(erlang, "erlang", "unique_integer")
 fn unique_integer() -> Int
+
+/// The current time in seconds since the Unix epoch.
+@external(erlang, "yaml2cv_system_ffi", "unix_time")
+fn unix_time() -> Int

@@ -1,8 +1,12 @@
+import envoy
 import gleam/bit_array
 import gleam/int
 import gleam/list
 import gleam/option.{Some}
+import gleam/order
 import gleam/string
+import gleam/time/duration
+import gleam/time/timestamp.{type Timestamp}
 import simplifile
 import yaml2cv/cv.{Style}
 import yaml2cv/cv/decode
@@ -73,6 +77,51 @@ pub fn describes_candidate_in_pdf_metadata_in_every_theme_test() {
   assert #(name, contains(pdf, <<"/Subject(My personal CV)">>)) == #(name, True)
   assert #(name, contains(pdf, <<"/Keywords(English, Spanish, yaml2cv test)">>))
     == #(name, True)
+}
+
+// Nix shells and build systems set SOURCE_DATE_EPOCH, which Typst would
+// otherwise take as the creation date.
+pub fn dates_pdf_with_the_time_of_rendering_test() {
+  let inherited = envoy.get("SOURCE_DATE_EPOCH")
+  envoy.set("SOURCE_DATE_EPOCH", "315532800")
+  let before = pdf_date(timestamp.system_time())
+  let result = typst.render_pdf(config(), example_cv())
+  let after = pdf_date(timestamp.system_time())
+  case inherited {
+    Ok(value) -> envoy.set("SOURCE_DATE_EPOCH", value)
+    Error(Nil) -> envoy.unset("SOURCE_DATE_EPOCH")
+  }
+
+  let assert Ok(pdf) = result
+  use field <- list.each(["CreationDate:", "ModDate:"])
+  let date = document_property(pdf, field)
+  assert string.compare(before, date) != order.Gt
+  assert string.compare(date, after) != order.Gt
+}
+
+/// A time in the PDF date syntax, in UTC and to the second.
+fn pdf_date(time: Timestamp) -> String {
+  let digits =
+    timestamp.to_rfc3339(time, duration.seconds(0))
+    |> string.slice(0, 19)
+    |> string.replace("-", "")
+    |> string.replace("T", "")
+    |> string.replace(":", "")
+  "D:" <> digits <> "Z"
+}
+
+/// The value pdfinfo shows for `field`, dates as they are in the PDF.
+fn document_property(pdf: BitArray, field: String) -> String {
+  let directory = "build/test-extract"
+  let assert Ok(_) = simplifile.create_directory_all(directory)
+  let file = directory <> "/info.pdf"
+  let assert Ok(_) = simplifile.write_bits(file, pdf)
+  let assert Ok(process.Exit(status: 0, output:)) =
+    process.run("pdfinfo", ["-rawdates", file], in: ".", timeout: 10_000)
+  let assert Ok(line) =
+    string.split(output, "\n")
+    |> list.find(string.starts_with(_, field))
+  line |> string.drop_start(string.length(field)) |> string.trim
 }
 
 pub fn leaves_out_subject_without_title_and_repeated_skills_test() {

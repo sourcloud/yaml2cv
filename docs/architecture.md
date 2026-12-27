@@ -333,7 +333,7 @@ flowchart TB
 | --- | --- |
 | `render` | The `Renderer` type, `render_pdf` and `render_svg_pages`, and `RenderError` (`CompileFailed`, `TimedOut`, `Overloaded`, `RendererUnavailable`). |
 | `render/limiter` | OTP actor acting as a counting semaphore. Callers queue FIFO and give up after `RENDER_QUEUE_WAIT_MS` with `Overloaded`. Slots are freed on return, crash, or death of the caller (monitored). `limit/3` wraps any renderer. |
-| `render/typst` | The Typst backend: creates a private job directory, copies the theme, writes `cv.json` and the photo, runs `typst compile`, reads `cv.pdf` or up to 10 `page-NN.svg`, deletes the directory. |
+| `render/typst` | The Typst backend: creates a private job directory, copies the theme, writes `cv.json` and the photo, runs `typst compile` with the current time as the creation date (whatever `SOURCE_DATE_EPOCH` says), reads `cv.pdf` or up to 10 `page-NN.svg`, deletes the directory. |
 | `process` + `yaml2cv_process_ffi.erl` | Runs an executable through an Erlang port, collects output, kills the OS process with `kill -9` on timeout. |
 
 #### Start-up and operations
