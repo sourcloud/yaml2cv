@@ -141,3 +141,26 @@ pub fn names_style_options_in_the_ui_language_test() {
   assert string.contains(html, "<option selected value>Blue</option>")
   assert string.contains(html, "<option value=\"letter\">US Letter</option>")
 }
+
+pub fn offers_a_custom_color_test() {
+  let html = element.to_string(visual.view(sample(), i18n.texts(en)))
+  // A named color is selected; the custom option holds a color to start from.
+  assert string.contains(html, "<option selected value>Blue</option>")
+  assert string.contains(
+    html,
+    "<option data-color-custom value=\"#3873b3\">Custom…</option>",
+  )
+}
+
+pub fn shows_a_custom_color_from_the_yaml_test() {
+  let style = draft.Style(..sample().style, color: "#1A6B8F")
+  let html =
+    element.to_string(visual.view(Draft(..sample(), style:), i18n.texts(en)))
+  assert string.contains(
+    html,
+    "<option data-color-custom selected value=\"#1a6b8f\">Custom…</option>",
+  )
+  assert !string.contains(html, "<option selected value>Blue</option>")
+  // One form field only: the picker and the hex field have no name.
+  assert list.length(string.split(html, "name=\"style.color\"")) == 2
+}

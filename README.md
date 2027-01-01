@@ -23,7 +23,7 @@ language: en       # two-letter code, e.g. de; default en
 
 style:
   theme: classic   # or: minimal, studio, spotlight, cover
-  color: blue
+  color: blue      # or another name, or a quoted hex value: "#1a6b8f"
   paper: a4        # or: letter
   photo_shape: rectangle   # or: rounded, circle
 
@@ -57,6 +57,10 @@ The full schema is documented in
 [`priv/examples/example.yaml`](priv/examples/example.yaml). The editor's
 **Schema** button shows a reference of every key and option, and the YAML
 editor offers keys and values while you type (Ctrl+Space opens the list).
+
+`style.color` takes any colour as a hex value, which must be in quotes:
+without them YAML reads `#1a6b8f` as a comment and the CV gets the default
+colour. Pick one dark enough to read on white paper.
 
 ## Quickstart
 

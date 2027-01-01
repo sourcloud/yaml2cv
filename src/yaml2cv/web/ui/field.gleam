@@ -138,6 +138,71 @@ pub fn select(
   ])
 }
 
+/// Labels of the color field: the option for a custom color and the
+/// accessible names of its two inputs.
+pub type ColorLabels {
+  ColorLabels(custom: String, picker: String, hex: String)
+}
+
+/// A color from `options` (value, label) or a custom one (ADR 0049). The
+/// last option holds the hex color `custom`; while it is selected, a picker
+/// and a hex field show next to the select. Those have no name: `editor.js`
+/// writes their color into the option, so the select is the only form field.
+pub fn color(
+  name name: String,
+  label label: String,
+  options options: List(#(String, String)),
+  value value: String,
+  custom custom: String,
+  labels labels: ColorLabels,
+) -> Element(message) {
+  let id = "field-" <> name
+  let option = fn(attributes, option_value, text) {
+    html.option(
+      [
+        attribute.value(option_value),
+        attribute.selected(option_value == value),
+        ..attributes
+      ],
+      text,
+    )
+  }
+  html.div([attribute.class("ui-field"), attribute.data("color-field", "")], [
+    html.label([attribute.class("ui-field__label"), attribute.for(id)], [
+      html.text(label),
+    ]),
+    html.div([attribute.class("ui-field__color")], [
+      html.select(
+        [
+          attribute.class("ui-field__input"),
+          attribute.id(id),
+          attribute.name(name),
+        ],
+        list.append(list.map(options, fn(o) { option([], o.0, o.1) }), [
+          option([attribute.data("color-custom", "")], custom, labels.custom),
+        ]),
+      ),
+      html.input([
+        attribute.class("ui-field__input ui-field__color-picker"),
+        attribute.type_("color"),
+        attribute.value(custom),
+        attribute.aria_label(labels.picker),
+        attribute.data("color-picker", ""),
+      ]),
+      html.input([
+        attribute.class("ui-field__input ui-field__color-hex"),
+        attribute.type_("text"),
+        attribute.value(custom),
+        attribute.aria_label(labels.hex),
+        attribute.maxlength(7),
+        attribute.autocomplete("off"),
+        attribute.attribute("spellcheck", "false"),
+        attribute.data("color-hex", ""),
+      ]),
+    ]),
+  ])
+}
+
 /// Labels of the photo field.
 pub type PhotoLabels {
   PhotoLabels(choose: String, change: String, remove: String, failed: String)

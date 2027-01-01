@@ -34,6 +34,9 @@ pub const form_id = "visual-form"
 /// The id of the element that carries regenerated YAML to `editor.js`.
 pub const sync_id = "yaml-sync"
 
+/// The custom color offered first: the blue of the themes.
+const first_custom_color = "#3873b3"
+
 const update_path = "/editor/visual/update"
 
 /// The blocks form for `draft`, labelled in the language of `texts`.
@@ -124,7 +127,7 @@ fn style_block(
   let default = cv.default_style
   block.view(title: t.v.style, actions: [], body: [
     choice(t, "style.theme", t.v.theme, cv.themes, default.theme, style.theme),
-    choice(t, "style.color", t.v.colour, cv.colors, default.color, style.color),
+    color_choice(t, style.color),
     choice(t, "style.paper", t.v.paper, cv.papers, default.paper, style.paper),
     // The language sits with the style for lack of a document block, though
     // it is a top-level key (ADR 0036).
@@ -154,27 +157,55 @@ fn choice(
   default: a,
   value: String,
 ) -> Element(message) {
+  let #(options, value) = choices(t, options, default, value)
+  field.select(name:, label:, options:, value:)
+}
+
+/// The accent color: a choice like the others, or a custom hex color.
+fn color_choice(t: Labels, value: String) -> Element(message) {
+  let #(options, value) = choices(t, cv.colors, cv.default_style.color, value)
+  let #(value, custom) = case cv.hex_color(value) {
+    Ok(hex) -> #(cv.hex_code(hex), cv.hex_code(hex))
+    Error(Nil) -> #(value, first_custom_color)
+  }
+  field.color(
+    name: "style.color",
+    label: t.v.colour,
+    options:,
+    value:,
+    custom:,
+    labels: field.ColorLabels(
+      custom: t.v.custom_colour,
+      picker: t.v.pick_colour,
+      hex: t.v.hex_colour,
+    ),
+  )
+}
+
+/// The labelled options of a style setting and the one to select.
+fn choices(
+  t: Labels,
+  options: List(#(String, a)),
+  default: a,
+  value: String,
+) -> #(List(#(String, String)), String) {
   let default_name = case
     list.find(options, fn(option) { option.1 == default })
   {
     Ok(option) -> option.0
     Error(Nil) -> ""
   }
-  let value = case value == default_name {
-    True -> ""
-    False -> value
-  }
-  field.select(
-    name:,
-    label:,
-    options: list.map(options, fn(option) {
+  let labelled =
+    list.map(options, fn(option) {
       case option.0 == default_name {
         True -> #("", t.v.option(option.0))
         False -> #(option.0, t.v.option(option.0))
       }
-    }),
-    value:,
-  )
+    })
+  case value == default_name {
+    True -> #(labelled, "")
+    False -> #(labelled, value)
+  }
 }
 
 /// Holds the photo shape too: it belongs to `style` in the YAML, but is

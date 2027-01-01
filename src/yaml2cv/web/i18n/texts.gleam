@@ -91,6 +91,11 @@ pub type VisualTexts {
     style: String,
     theme: String,
     colour: String,
+    /// The option for a colour of one's own, and the accessible names of
+    /// its picker and hex field.
+    custom_colour: String,
+    pick_colour: String,
+    hex_colour: String,
     paper: String,
     photo_shape: String,
     language: String,

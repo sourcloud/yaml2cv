@@ -107,6 +107,37 @@ select.ui-field__input {
   cursor: pointer;
 }
 
+/* Color field (ADR 0049): the picker and the hex field show while the
+ * custom option is selected. */
+.ui-field__color {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.ui-field__color > select {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ui-field__color:not(:has([data-color-custom]:checked)) > input {
+  display: none;
+}
+
+.ui-field__color-picker {
+  flex: none;
+  align-self: stretch;
+  inline-size: 2.5rem;
+  block-size: auto;
+  padding: var(--space-1);
+  cursor: pointer;
+}
+
+.ui-field__color-hex {
+  flex: none;
+  inline-size: 5.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Photo field (ADR 0028): thumbnail in the photo's 3.5 : 4.5 aspect ratio
  * followed by its buttons, all on one row as tall as a text input so the
  * field lines up with its neighbours in the block grid. */

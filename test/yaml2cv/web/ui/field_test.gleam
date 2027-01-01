@@ -101,3 +101,20 @@ pub fn photo_field_with_photo_offers_change_and_remove_test() {
   assert !string.contains(html, "data-photo-remove hidden")
   assert string.contains(html, ">Remove</button>")
 }
+
+pub fn color_field_test() {
+  field.color(
+    name: "style.color",
+    label: "Colour",
+    options: [#("", "Blue"), #("red", "Red")],
+    value: "#1a6b8f",
+    custom: "#1a6b8f",
+    labels: field.ColorLabels(
+      custom: "Custom…",
+      picker: "Pick a colour",
+      hex: "Hex value",
+    ),
+  )
+  |> element.to_string
+  |> birdie.snap(title: "ui field color")
+}

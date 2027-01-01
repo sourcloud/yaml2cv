@@ -1,0 +1,7 @@
+---
+version: 2.0.2
+title: ui field color
+file: ./test/yaml2cv/web/ui/field_test.gleam
+test_name: color_field_test
+---
+<div class="ui-field" data-color-field><label class="ui-field__label" for="field-style.color">Colour</label><div class="ui-field__color"><select class="ui-field__input" id="field-style.color" name="style.color"><option value>Blue</option><option value="red">Red</option><option data-color-custom selected value="#1a6b8f">Custom…</option></select><input aria-label="Pick a colour" class="ui-field__input ui-field__color-picker" data-color-picker type="color" value="#1a6b8f"><input aria-label="Hex value" autocomplete="off" class="ui-field__input ui-field__color-hex" data-color-hex maxlength="7" spellcheck="false" type="text" value="#1a6b8f"></div></div>

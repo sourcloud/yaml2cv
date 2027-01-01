@@ -39,6 +39,10 @@
 //   is not uploaded.
 //   The choose button reads "change" and the remove button shows once
 //   there is a photo.
+// - Custom colours (ADR 0049): in a `[data-color-field]`, the picker and the
+//   hex field write their colour into the select's `[data-color-custom]`
+//   option and into each other. An incomplete hex value changes nothing and
+//   is replaced by the last complete one when the field loses focus.
 // - Lean requests (ADR 0039, 0041, 0042): editor requests carry a
 //   single-coloured PNG of the same pixel size instead of the photo, when
 //   the photo is one the server would accept. Before a response is
@@ -633,6 +637,38 @@
     if (visual) setMode(root, "yaml");
     replaceText(field, text);
     if (visual) root.querySelector('[data-mode-switch="visual"]')?.click();
+  });
+
+  // --- Custom colours ---------------------------------------------------------
+
+  const colorParts = (input) => {
+    const field = input.closest?.("[data-color-field]");
+    return field && {
+      option: field.querySelector("[data-color-custom]"),
+      picker: field.querySelector("[data-color-picker]"),
+      hex: field.querySelector("[data-color-hex]"),
+    };
+  };
+
+  // Runs before htmx sends the form, which waits for a pause in typing.
+  document.addEventListener("input", (event) => {
+    const parts = colorParts(event.target);
+    if (!parts) return;
+    const { option, picker, hex } = parts;
+    if (event.target === picker) {
+      option.value = picker.value;
+      hex.value = picker.value;
+    } else if (event.target === hex) {
+      const digits = /^#?([0-9a-f]{6})$/i.exec(hex.value.trim())?.[1];
+      if (!digits) return;
+      option.value = `#${digits.toLowerCase()}`;
+      picker.value = option.value;
+    }
+  });
+
+  document.addEventListener("focusout", (event) => {
+    const parts = colorParts(event.target);
+    if (parts && event.target === parts.hex) parts.hex.value = parts.option.value;
   });
 
   // --- Menu buttons -----------------------------------------------------------

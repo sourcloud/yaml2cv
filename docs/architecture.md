@@ -228,7 +228,7 @@ flowchart TB
 
 | Container | Responsibility | Source |
 | --- | --- | --- |
-| Browser editor | Renders the server's HTML; htmx posts the form on input and swaps fragments. `editor.js` adds indentation, line numbers, jump to error, schema completion, the YAML file menu, photo cropping and re-encoding, and the photo placeholder for previews. `theme.js` and `language.js` remember the colour theme and UI language in `localStorage`. | `priv/static/` |
+| Browser editor | Renders the server's HTML; htmx posts the form on input and swaps fragments. `editor.js` adds indentation, line numbers, jump to error, schema completion, the YAML file menu, photo cropping and re-encoding, custom accent colours, and the photo placeholder for previews. `theme.js` and `language.js` remember the colour theme and UI language in `localStorage`. | `priv/static/` |
 | yaml2cv service | The Gleam application: configuration, HTTP routing, decoding, rendering orchestration, editor pages, admin listener, heartbeat. Started with `render` or `validate`, the same binary works on files instead and exits (ADR 0048). | `src/` |
 | Typst compiler | Turns `cv.typ` plus `cv.json` (and the photo) into `cv.pdf` or `page-NN.svg`. Runs with `--root .`, `--ignore-system-fonts` and only the bundled fonts. | external binary, `TYPST_PATH` |
 | Job directories | Hold the inputs and outputs of exactly one render. Mode `0700`, removed whatever the outcome. | `WORK_DIR` |
@@ -396,6 +396,10 @@ All themes render the name as a level 1 and each section as a level 2
 heading, keep one reading order, print link addresses and write PDF metadata
 (ADR 0018, 0035, 0036, 0037). Adding a theme means adding a directory and a
 `Theme` variant; tests render every theme in `cv.themes`.
+
+The accent is a named colour, defined in each theme, or the user's own as
+`#rrggbb`. Text printed on a custom accent is white or black, whichever is
+readable (ADR 0049).
 
 ---
 
@@ -653,7 +657,8 @@ Two models describe a CV:
 
 - **`Cv`** (`cv.gleam`) is the validated model. Required fields are plain
   values, optional ones `Option`, enumerations custom types (`Theme`,
-  `Color`, `Paper`, `PhotoShape`), and section content a sum type
+  `Color` with a checked `HexColor` for custom accents, ADR 0049, `Paper`,
+  `PhotoShape`), and section content a sum type
   (`Entries`, `Skills`, `Text`). Anything of type `Cv` can be rendered.
 - **`Draft`** (`cv/draft.gleam`) is lenient: every scalar is a string, so a
   half-written CV with empty required fields can be shown as blocks. It
@@ -803,7 +808,7 @@ important ones by topic:
 | --- | --- |
 | Platform and tooling | [0002](adr/0002-use-gleam-on-the-erlang-target.md) Gleam on BEAM · [0005](adr/0005-nix-flake-dev-environment.md) Nix flake · [0008](adr/0008-own-yaml-bindings-over-yamerl.md) own YAML bindings · [0014](adr/0014-upgrade-to-erlang-otp-29.md) OTP 29 |
 | Rendering | [0003](adr/0003-pluggable-renderer-with-typst-backend.md) pluggable renderer · [0009](adr/0009-typst-renderer-execution-and-themes.md) execution, limits, themes · [0015](adr/0015-minimal-theme.md), [0030](adr/0030-photo-centred-creative-themes.md) themes · [0035](adr/0035-machine-readable-pdf-text.md), [0037](adr/0037-single-reading-order-in-every-theme.md) machine-readable PDFs |
-| CV schema | [0007](adr/0007-cv-schema-version-1.md) schema v1 · [0028](adr/0028-profile-photo.md) photo · [0036](adr/0036-cv-language-and-candidate-metadata.md) language and metadata |
+| CV schema | [0007](adr/0007-cv-schema-version-1.md) schema v1 · [0028](adr/0028-profile-photo.md) photo · [0036](adr/0036-cv-language-and-candidate-metadata.md) language and metadata · [0049](adr/0049-custom-accent-colours.md) custom accent colours |
 | HTTP API, command line and operation | [0010](adr/0010-http-api.md) API, configuration, limits · [0019](adr/0019-svg-preview-and-gzip.md) gzip · [0020](adr/0020-phone-home-observability.md) admin and heartbeat · [0033](adr/0033-stability-promise-for-1-0.md) stability promise · [0048](adr/0048-command-line-rendering-for-pipelines.md) command line |
 | Editor | [0004](adr/0004-server-rendered-web-app-with-wisp-and-htmx.md) Wisp and htmx · [0011](adr/0011-browser-editor.md) editor and components · [0024](adr/0024-visual-block-editor.md) visual editor · [0025](adr/0025-ui-localisation.md) localisation · [0039](adr/0039-lean-preview-requests.md), [0041](adr/0041-one-request-for-status-and-preview.md) lean previews · [0045](adr/0045-schema-completion-in-the-yaml-editor.md) completion |
 | Build, release, supply chain | [0013](adr/0013-container-image-and-release.md) image and releases · [0023](adr/0023-release-notes-from-conventional-commits.md) release notes · [0027](adr/0027-lockfile-drift-check.md) lockfile check · [0031](adr/0031-build-provenance-and-source-link.md) provenance · [0032](adr/0032-complete-notices-and-licenses-page.md) notices |
