@@ -19,7 +19,23 @@
   red: rgb(95%, 20%, 20%),
 )
 #let papers = (a4: "a4", letter: "us-letter")
-#let accent = accents.at(cv.style.color)
+// Any other value is the user's own colour as "#rrggbb" (ADR 0049).
+#let custom-accent = cv.style.color not in accents
+#let accent = if custom-accent { rgb(cv.style.color) } else {
+  accents.at(cv.style.color)
+}
+// The colour of text on `fill`, a shade of the accent. On a custom accent it
+// is black where white misses a contrast of 4.5:1 (ADR 0049).
+#let text-on(fill) = {
+  let (r, g, b) = rgb(fill)
+    .components(alpha: false)
+    .map(c => {
+      let c = float(c)
+      if c <= 0.04045 { c / 12.92 } else { calc.pow((c + 0.055) / 1.055, 2.4) }
+    })
+  let luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  if custom-accent and 1.05 / (luminance + 0.05) < 4.5 { black } else { white }
+}
 #let ink = luma(12%)
 #let muted = luma(38%)
 // The paragraph leading; all vertical gaps are multiples of it (ADR 0017).
@@ -91,7 +107,7 @@
       font: "Inter Display",
       weight: "bold",
       size: calc.min(width, height) * 0.38,
-      fill: white,
+      fill: text-on(accent.darken(25%)),
       initials,
     ))
   },
@@ -147,7 +163,7 @@
     block(width: 100%, height: 100%, fill: accent, {
       photo
       place(bottom + left, pad(cover-pad, {
-        set text(fill: white)
+        set text(fill: text-on(accent))
         stack(
           spacing: 1.4em,
           heading(level: 1, text(

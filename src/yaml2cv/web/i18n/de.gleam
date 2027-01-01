@@ -3,9 +3,9 @@
 import gleam/int
 import gleam/string
 import yaml2cv/cv/decode.{
-  ExpectedInteger, ExpectedLanguageCode, ExpectedList, ExpectedMapping,
-  ExpectedOneDocument, ExpectedOneOf, ExpectedText, InvalidPhoto, MustNotBeEmpty,
-  Required, UnknownKey, UnsupportedVersion,
+  ExpectedColor, ExpectedInteger, ExpectedLanguageCode, ExpectedList,
+  ExpectedMapping, ExpectedOneDocument, ExpectedOneOf, ExpectedText,
+  InvalidPhoto, MustNotBeEmpty, Required, UnknownKey, UnsupportedVersion,
 }
 import yaml2cv/cv/photo
 import yaml2cv/web/i18n/texts.{
@@ -244,6 +244,10 @@ fn schema_problem(problem: decode.SchemaProblem) -> String {
     ExpectedList -> "muss eine Liste sein"
     ExpectedOneOf(names:) ->
       "muss einer dieser Werte sein: " <> string.join(names, ", ")
+    ExpectedColor(names:) ->
+      "muss einer dieser Werte sein: "
+      <> string.join(names, ", ")
+      <> ", oder ein Hex-Farbwert in Anführungszeichen, etwa \"#1a6b8f\""
     ExpectedLanguageCode ->
       "muss ein Sprachcode aus zwei Buchstaben sein, etwa en oder de"
     InvalidPhoto(photo.NotAPhotoDataUri) ->

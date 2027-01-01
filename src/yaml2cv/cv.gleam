@@ -2,6 +2,7 @@
 
 import gleam/list
 import gleam/option.{type Option}
+import gleam/result
 import gleam/string
 
 /// A validated CV.
@@ -51,6 +52,7 @@ pub type Theme {
   Cover
 }
 
+/// The accent colour: one of the named ones or the user's own (ADR 0049).
 pub type Color {
   Black
   Blue
@@ -60,6 +62,40 @@ pub type Color {
   Orange
   Purple
   Red
+  Custom(HexColor)
+}
+
+/// An RGB colour written as `#` and six lowercase hex digits.
+pub opaque type HexColor {
+  HexColor(code: String)
+}
+
+/// Accepts `#` and six hex digits in either case, e.g. `#1a6b8f`.
+pub fn hex_color(code: String) -> Result(HexColor, Nil) {
+  let code = string.lowercase(code)
+  case string.to_graphemes(code) {
+    ["#", ..digits] ->
+      case
+        list.length(digits) == 6
+        && list.all(digits, string.contains("0123456789abcdef", _))
+      {
+        True -> Ok(HexColor(code))
+        False -> Error(Nil)
+      }
+    _ -> Error(Nil)
+  }
+}
+
+/// The colour as `#` and six lowercase hex digits.
+pub fn hex_code(color: HexColor) -> String {
+  color.code
+}
+
+/// The colour written as `value` in YAML: a name from `colors` or a hex
+/// value.
+pub fn color(value: String) -> Result(Color, Nil) {
+  use _ <- result.try_recover(list.key_find(colors, value))
+  hex_color(value) |> result.map(Custom)
 }
 
 /// The paper size of the rendered document.
@@ -148,7 +184,7 @@ pub const themes = [
   #("cover", Cover),
 ]
 
-/// All colors, in the order they are listed to users.
+/// All named colors, in the order they are listed to users.
 pub const colors = [
   #("black", Black),
   #("blue", Blue),

@@ -164,7 +164,7 @@ fn version(fields: Fields) -> Read(Nil) {
 fn style(node: Node, path: String) -> Read(Style) {
   use fields <- object(node, path, empty.style)
   use theme <- then(choice(fields, "theme", cv.themes))
-  use color <- then(choice(fields, "color", cv.colors))
+  use color <- then(color(fields))
   use paper <- then(choice(fields, "paper", cv.papers))
   use photo_shape <- then(choice(fields, "photo_shape", cv.photo_shapes))
   use _ <- then(no_unknown_keys(fields, decode.style_keys))
@@ -340,6 +340,19 @@ fn choice(
         False -> fail("", path, ExpectedOneOf(names))
       }
     _ -> fail("", path, ExpectedOneOf(names))
+  }
+}
+
+/// A color as written: a name or a hex value; `""` when missing.
+fn color(fields: Fields) -> Read(String) {
+  use node, path <- child(fields, "color", "")
+  case node {
+    yaml.String(value) ->
+      case cv.color(value) {
+        Ok(_) -> #(value, [])
+        Error(Nil) -> fail("", path, decode.expected_color())
+      }
+    _ -> fail("", path, decode.expected_color())
   }
 }
 

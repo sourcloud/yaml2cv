@@ -54,6 +54,7 @@ fn color_name(color: Color) -> String {
     cv.Orange -> "orange"
     cv.Purple -> "purple"
     cv.Red -> "red"
+    cv.Custom(hex) -> cv.hex_code(hex)
   }
 }
 

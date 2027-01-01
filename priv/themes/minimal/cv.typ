@@ -17,7 +17,11 @@
   red: rgb(95%, 20%, 20%),
 )
 #let papers = (a4: "a4", letter: "us-letter")
-#let accent = accents.at(cv.style.color)
+// Any other value is the user's own colour as "#rrggbb" (ADR 0049).
+#let custom-accent = cv.style.color not in accents
+#let accent = if custom-accent { rgb(cv.style.color) } else {
+  accents.at(cv.style.color)
+}
 // Dark enough that small and italic text prints solidly on office printers.
 #let muted = luma(35%)
 // Running text is kept to a comfortable line length (about 75 characters);

@@ -45,6 +45,9 @@ pub type SchemaProblem {
   ExpectedList
   /// The value is not one of the allowed `names`.
   ExpectedOneOf(names: List(String))
+  /// The value is neither one of the color `names` nor a hex color
+  /// (ADR 0049).
+  ExpectedColor(names: List(String))
   /// The value is not an acceptable profile photo (ADR 0028).
   InvalidPhoto(PhotoError)
   /// The value is not a two-letter lowercase language code (ADR 0036).
@@ -68,6 +71,10 @@ pub fn describe(problem: SchemaProblem) -> String {
     ExpectedText -> "expected text"
     ExpectedList -> "expected a list"
     ExpectedOneOf(names:) -> "expected one of: " <> string.join(names, ", ")
+    ExpectedColor(names:) ->
+      "expected one of: "
+      <> string.join(names, ", ")
+      <> ", or a hex color in quotes such as \"#1a6b8f\""
     ExpectedLanguageCode ->
       "expected a two-letter language code such as en or de"
     InvalidPhoto(photo.NotAPhotoDataUri) ->
@@ -208,7 +215,7 @@ fn style() -> Decoder(cv.Style) {
   use node, path <- Decoder(zero:)
   use fields <- object(node, path, zero)
   use theme <- then(optional_or(fields, "theme", one_of(cv.themes, zero.theme)))
-  use color <- then(optional_or(fields, "color", one_of(cv.colors, zero.color)))
+  use color <- then(optional_or(fields, "color", color()))
   use paper <- then(optional_or(fields, "paper", one_of(cv.papers, zero.paper)))
   use photo_shape <- then(optional_or(
     fields,
@@ -217,6 +224,24 @@ fn style() -> Decoder(cv.Style) {
   ))
   use _ <- then(no_unknown_keys(fields, style_keys))
   succeed(Style(theme:, color:, paper:, photo_shape:))
+}
+
+fn color() -> Decoder(cv.Color) {
+  let zero = cv.default_style.color
+  use node, path <- Decoder(zero:)
+  let found = case node {
+    yaml.String(value) -> cv.color(value)
+    _ -> Error(Nil)
+  }
+  case found {
+    Ok(color) -> succeed(color)
+    Error(Nil) -> fail(zero, path, expected_color())
+  }
+}
+
+/// The problem of a value that is not a color, naming the allowed ones.
+pub fn expected_color() -> SchemaProblem {
+  ExpectedColor(list.map(cv.colors, fn(option) { option.0 }))
 }
 
 fn person() -> Decoder(cv.Person) {

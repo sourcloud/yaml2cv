@@ -260,6 +260,41 @@ pub fn renders_no_image_without_photo_test() {
   assert !contains(page, <<"<image">>)
 }
 
+// Custom accent colours (ADR 0049) ------------------------------------------
+
+fn first_page(theme: cv.Theme, color: cv.Color) -> BitArray {
+  let cv = with_theme(example_cv(), theme)
+  let cv = cv.Cv(..cv, style: Style(..cv.style, color:))
+  let assert Ok([page, ..]) = typst.render_svg_pages(config(), cv)
+  page
+}
+
+fn custom(hex: String) -> cv.Color {
+  let assert Ok(hex) = cv.hex_color(hex)
+  cv.Custom(hex)
+}
+
+pub fn renders_custom_color_in_every_theme_test() {
+  use #(name, theme) <- list.each(cv.themes)
+  let page = first_page(theme, custom("#1a6b8f"))
+  assert contains(page, <<"#1a6b8f">>) as name
+}
+
+pub fn prints_readable_text_on_the_accent_test() {
+  let white = <<"fill=\"#ffffff\"">>
+  let black = <<"fill=\"#000000\"">>
+  use theme <- list.each([cv.Studio, cv.Spotlight, cv.Cover])
+  let dark = first_page(theme, custom("#1a6b8f"))
+  assert contains(dark, white)
+  assert !contains(dark, black)
+  let light = first_page(theme, custom("#ffee88"))
+  assert contains(light, black)
+  // Named colours keep their white text, whatever the contrast.
+  let named = first_page(theme, cv.Orange)
+  assert contains(named, white)
+  assert !contains(named, black)
+}
+
 // Machine-readable text (ADR 0035) ------------------------------------------
 
 /// Renders `cv` and returns the text pdftotext extracts from the PDF.

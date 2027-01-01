@@ -135,7 +135,7 @@ nickname: JR
     == Error([
       SchemaError(
         path: "style.color",
-        problem: decode.ExpectedOneOf([
+        problem: decode.ExpectedColor([
           "black",
           "blue",
           "burgundy",

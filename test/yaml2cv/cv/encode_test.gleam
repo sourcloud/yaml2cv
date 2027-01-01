@@ -46,3 +46,14 @@ sections: []
   assert string.contains(encoded, "\"photo\":\"photo.jpg\"")
   assert !string.contains(encoded, "base64")
 }
+
+pub fn encodes_custom_color_as_hex_test() {
+  let assert Ok(cv) =
+    decode.from_yaml(
+      "{schema_version: 1, style: {color: '#1A6B8F'}, person: {name: X}, sections: []}",
+    )
+  assert string.contains(
+    json.to_string(encode.to_json(cv)),
+    "\"color\":\"#1a6b8f\"",
+  )
+}

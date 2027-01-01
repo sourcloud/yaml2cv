@@ -296,7 +296,7 @@ nickname: JR
     == Error([
       SchemaError(
         path: "style.color",
-        problem: decode.ExpectedOneOf([
+        problem: decode.ExpectedColor([
           "black",
           "blue",
           "burgundy",
@@ -392,6 +392,7 @@ pub fn describe_problem_in_english_test() {
         decode.ExpectedText,
         decode.ExpectedList,
         decode.ExpectedOneOf(["a", "b"]),
+        decode.ExpectedColor(["a", "b"]),
         decode.ExpectedLanguageCode,
       ],
       decode.describe,
@@ -407,6 +408,7 @@ pub fn describe_problem_in_english_test() {
       "expected text",
       "expected a list",
       "expected one of: a, b",
+      "expected one of: a, b, or a hex color in quotes such as \"#1a6b8f\"",
       "expected a two-letter language code such as en or de",
     ]
 }
@@ -442,4 +444,38 @@ pub fn rejects_malformed_language_test() {
         SchemaError(path: "language", problem: decode.ExpectedLanguageCode),
       ]),
     )
+}
+
+fn decode_color(color: String) {
+  decode.from_yaml(
+    "schema_version: 1\nstyle:\n  color: "
+    <> color
+    <> "\nperson: {name: X}\nsections: []",
+  )
+}
+
+pub fn accepts_a_hex_color_in_either_case_test() {
+  let assert Ok(hex) = cv.hex_color("#1a6b8f")
+  let assert Ok(lower) = decode_color("\"#1a6b8f\"")
+  assert lower.style.color == cv.Custom(hex)
+  let assert Ok(upper) = decode_color("'#1A6B8F'")
+  assert upper.style.color == cv.Custom(hex)
+}
+
+pub fn rejects_malformed_hex_colors_test() {
+  let names = list.map(cv.colors, fn(option) { option.0 })
+  use color <- list.each([
+    "'#fff'", "1a6b8f", "112233", "'#1a6b8g'", "'#1a6b8f0'", "'# 1a6b8'",
+    "'1a6b8f#'", "''",
+  ])
+  assert decode_color(color)
+    == Error([
+      SchemaError(path: "style.color", problem: decode.ExpectedColor(names)),
+    ])
+}
+
+// Without quotes YAML reads the value as a comment (ADR 0049).
+pub fn unquoted_hex_color_is_a_missing_value_test() {
+  let assert Ok(cv) = decode_color("#1a6b8f")
+  assert cv.style.color == cv.default_style.color
 }

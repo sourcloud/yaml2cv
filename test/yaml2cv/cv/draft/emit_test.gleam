@@ -2,6 +2,7 @@ import birdie
 import gleam/bit_array
 import gleam/list
 import gleam/option
+import gleam/string
 import simplifile
 import yaml2cv/cv/decode
 import yaml2cv/cv/draft.{
@@ -135,4 +136,14 @@ pub fn round_trips_photo_and_photo_shape_test() {
 pub fn emits_language_after_schema_version_test() {
   assert emit.to_yaml(Draft(..draft.empty, language: "de"))
     == "schema_version: 1\nlanguage: de\n\nperson:\n  name: \"\"\n\nsections: []\n"
+}
+
+pub fn round_trips_custom_color_in_quotes_test() {
+  let source =
+    "{schema_version: 1, style: {color: '#1A6B8F'}, person: {name: X}, sections: []}"
+  let assert Ok(read) = draft.from_yaml(source)
+  assert read.style.color == "#1A6B8F"
+  let yaml = emit.to_yaml(read)
+  assert string.contains(yaml, "color: \"#1A6B8F\"")
+  assert draft.from_yaml(yaml) == Ok(read)
 }
