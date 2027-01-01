@@ -390,6 +390,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Copyright 2022–2026 Sascha Scheid.
+Copyright 2022–2027 Sascha Scheid.
 
 Licensed under the [Apache License, Version 2.0](LICENSE).
